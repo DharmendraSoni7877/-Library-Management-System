@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athenaeum — Library Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                        <path d="M8 7h8M8 11h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-name">Athenaeum</span>
+                    <span class="brand-sub">Library Manager</span>
+                </div>
+            </div>
+
+            <nav class="nav-list">
+                <button type="button" class="nav-item active" data-view="dashboard">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="9" rx="1"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button type="button" class="nav-item" data-view="books">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                    </svg>
+                    <span>Books Catalog</span>
+                </button>
+                <button type="button" class="nav-item" data-view="members">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Members</span>
+                </button>
+                <button type="button" class="nav-item" data-view="circulation">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 3v6h6"/>
+                        <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L23 9"/>
+                    </svg>
+                    <span>Issue &amp; Return</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div id="dbHealthCard" class="db-health checking">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <div class="db-health-text">
+                        <strong id="dbHealthTitle">Checking MySQL…</strong>
+                        <small id="dbHealthDetail">Connecting via JDBC</small>
+                    </div>
+                </div>
+                <div class="tech-badge">Jakarta Servlet 6 &bull; Tomcat 10.1</div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="menuToggleBtn" class="icon-btn mobile-only" aria-label="Toggle navigation menu">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 id="pageTitle" class="page-title">Dashboard</h1>
+                        <p id="pageSubtitle" class="page-subtitle">Real-time overview of collection, members &amp; circulation</p>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" id="themeToggleBtn" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle color theme">
+                        <svg id="themeIconSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                        <svg id="themeIconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" hidden>
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+                    <button type="button" id="quickAddBookBtn" class="btn btn-primary">+ Add Book</button>
+                    <button type="button" id="quickAddMemberBtn" class="btn btn-secondary">+ Add Member</button>
+                </div>
+            </header>
+
+            <!-- Connection Alert Banner (visible only when MySQL check fails) -->
+            <div id="dbAlertBanner" class="alert-banner" hidden>
+                <div>
+                    <strong>Database Connection Issue:</strong>
+                    <span id="dbAlertMessage">Unable to reach MySQL.</span>
+                </div>
+                <button type="button" id="retryHealthBtn" class="btn btn-sm btn-secondary">Retry Connection</button>
+            </div>
+
+            <main class="content">
+                <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+                <section id="view-dashboard" class="view active" aria-labelledby="pageTitle">
+                    <div class="kpi-grid" id="dashboardKpis">
+                        <article class="kpi-card">
+                            <span class="kpi-label">Catalog Titles</span>
+                            <strong class="kpi-value" id="kpiTotalTitles">—</strong>
+                            <span class="kpi-meta" id="kpiTotalCopies">0 total copies</span>
+                        </article>
+                        <article class="kpi-card accent-emerald">
+                            <span class="kpi-label">Available on Shelf</span>
+                            <strong class="kpi-value" id="kpiAvailableCopies">—</strong>
+                            <span class="kpi-meta" id="kpiUtilization">0% currently issued</span>
+                        </article>
+                        <article class="kpi-card accent-indigo">
+                            <span class="kpi-label">Active Members</span>
+                            <strong class="kpi-value" id="kpiActiveMembers">—</strong>
+                            <span class="kpi-meta" id="kpiTotalMembers">0 registered total</span>
+                        </article>
+                        <article class="kpi-card accent-amber">
+                            <span class="kpi-label">Active / Overdue Loans</span>
+                            <strong class="kpi-value" id="kpiActiveLoans">—</strong>
+                            <span class="kpi-meta" id="kpiOverdueLoans">0 overdue</span>
+                        </article>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Collection by Category</h2>
+                                    <p class="panel-sub">Click a category to filter the books catalog</p>
+                                </div>
+                            </div>
+                            <div id="categoryBars" class="category-bars"></div>
+                        </section>
+
+                        <section class="panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Recent Circulation</h2>
+                                    <p class="panel-sub">Latest issues &amp; returns recorded in MySQL</p>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-ghost" data-goto="circulation">View All &rarr;</button>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="data-table compact">
+                                    <thead>
+                                        <tr>
+                                            <th>Book</th>
+                                            <th>Member</th>
+                                            <th>Due Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentActivityBody"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 2: BOOKS CRUD ==================== -->
+                <section id="view-books" class="view" hidden>
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="search-box">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                                </svg>
+                                <input type="search" id="bookSearchInput" placeholder="Search title, author, ISBN, shelf… (Press /)" autocomplete="off">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="bookCategoryFilter" aria-label="Filter by category">
+                                    <option value="All">All Categories</option>
+                                </select>
+                                <select id="bookAvailabilityFilter" aria-label="Filter by availability">
+                                    <option value="all">All Availability</option>
+                                    <option value="available">Available Only</option>
+                                    <option value="out">Out of Stock</option>
+                                </select>
+                                <select id="bookPageSize" aria-label="Rows per page">
+                                    <option value="8">8 / page</option>
+                                    <option value="15">15 / page</option>
+                                    <option value="30">30 / page</option>
+                                </select>
+                                <button type="button" id="exportBooksCsvBtn" class="btn btn-secondary">Export CSV</button>
+                                <button type="button" id="addBookBtn" class="btn btn-primary">+ New Book</button>
+                            </div>
+                        </div>
+
+                        <!-- Bulk Action Bar -->
+                        <div id="booksBulkBar" class="bulk-bar" hidden>
+                            <span id="booksSelectedCount">0 selected</span>
+                            <div class="bulk-actions">
+                                <button type="button" id="clearBookSelectionBtn" class="btn btn-sm btn-ghost">Clear</button>
+                                <button type="button" id="bulkDeleteBooksBtn" class="btn btn-sm btn-danger">Delete Selected</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table" id="booksTable">
+                                <thead>
+                                    <tr>
+                                        <th class="col-check"><input type="checkbox" id="selectAllBooks" aria-label="Select all books on page"></th>
+                                        <th><button type="button" class="sort-btn" data-sort-book="title">Title &amp; ISBN <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-book="author">Author <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-book="category">Category <span class="sort-ind"></span></button></th>
+                                        <th>Shelf</th>
+                                        <th><button type="button" class="sort-btn" data-sort-book="publishYear">Year <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-book="availableCopies">Availability <span class="sort-ind"></span></button></th>
+                                        <th class="col-actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="booksTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination-bar" id="booksPagination"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 3: MEMBERS CRUD ==================== -->
+                <section id="view-members" class="view" hidden>
+                    <div class="panel">
+                        <div class="toolbar">
+                            <div class="search-box">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                                </svg>
+                                <input type="search" id="memberSearchInput" placeholder="Search name, code, email, phone…" autocomplete="off">
+                            </div>
+
+                            <div class="filter-group">
+                                <select id="memberTypeFilter" aria-label="Filter by member type">
+                                    <option value="All">All Types</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Faculty">Faculty</option>
+                                    <option value="Public">Public</option>
+                                </select>
+                                <select id="memberStatusFilter" aria-label="Filter by status">
+                                    <option value="All">All Statuses</option>
+                                    <option value="Active">Active</option>
+                                    <option value="Suspended">Suspended</option>
+                                    <option value="Expired">Expired</option>
+                                </select>
+                                <select id="memberPageSize" aria-label="Rows per page">
+                                    <option value="8">8 / page</option>
+                                    <option value="15">15 / page</option>
+                                    <option value="30">30 / page</option>
+                                </select>
+                                <button type="button" id="exportMembersCsvBtn" class="btn btn-secondary">Export CSV</button>
+                                <button type="button" id="addMemberBtn" class="btn btn-primary">+ New Member</button>
+                            </div>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table class="data-table" id="membersTable">
+                                <thead>
+                                    <tr>
+                                        <th><button type="button" class="sort-btn" data-sort-member="membershipCode">Code <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-member="fullName">Member <span class="sort-ind"></span></button></th>
+                                        <th>Contact</th>
+                                        <th><button type="button" class="sort-btn" data-sort-member="memberType">Type <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-member="activeLoans">Loans / Quota <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-member="status">Status <span class="sort-ind"></span></button></th>
+                                        <th><button type="button" class="sort-btn" data-sort-member="joinedDate">Joined <span class="sort-ind"></span></button></th>
+                                        <th class="col-actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="membersTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination-bar" id="membersPagination"></div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 4: ISSUE & RETURN ==================== -->
+                <section id="view-circulation" class="view" hidden>
+                    <div class="circulation-layout">
+                        <section class="panel issue-panel">
+                            <div class="panel-header">
+                                <div>
+                                    <h2>Issue a Book</h2>
+                                    <p class="panel-sub">Transactional MySQL checkout with quota &amp; copy locking</p>
+                                </div>
+                            </div>
+                            <form id="issueBookForm" class="stack-form" novalidate>
+                                <div class="form-field">
+                                    <label for="issueBookSelect">Available Book <span class="req">*</span></label>
+                                    <select id="issueBookSelect" required>
+                                        <option value="">Select a book…</option>
+                                    </select>
+                                </div>
+                                <div class="form-field">
+                                    <label for="issueMemberSelect">Active Member <span class="req">*</span></label>
+                                    <select id="issueMemberSelect" required>
+                                        <option value="">Select a member…</option>
+                                    </select>
+                                </div>
+                                <div class="form-row-2">
+                                    <div class="form-field">
+                                        <label for="issueLoanDays">Loan Days <span class="req">*</span></label>
+                                        <input type="number" id="issueLoanDays" min="1" max="90" value="14" required>
+                                    </div>
+                                    <div class="form-field">
+                                        <label for="issueDuePreview">Expected Due Date</label>
+                                        <input type="text" id="issueDuePreview" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-field">
+                                    <label for="issueNotes">Notes (optional)</label>
+                                    <input type="text" id="issueNotes" maxlength="255" placeholder="e.g., Course reserve or condition note">
+                                </div>
+                                <button type="submit" id="issueSubmitBtn" class="btn btn-primary btn-block">Issue Book</button>
+                            </form>
+                        </section>
+
+                        <section class="panel">
+                            <div class="toolbar">
+                                <div class="pill-tabs" role="tablist" aria-label="Circulation status filter">
+                                    <button type="button" class="pill-tab active" data-borrow-status="all">All</button>
+                                    <button type="button" class="pill-tab" data-borrow-status="Issued">Issued</button>
+                                    <button type="button" class="pill-tab" data-borrow-status="Overdue">Overdue</button>
+                                    <button type="button" class="pill-tab" data-borrow-status="Returned">Returned</button>
+                                </div>
+                                <div class="search-box compact">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                                    </svg>
+                                    <input type="search" id="borrowSearchInput" placeholder="Search book or member…" autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Book</th>
+                                            <th>Member</th>
+                                            <th>Issued / Due</th>
+                                            <th>Status</th>
+                                            <th>Fine</th>
+                                            <th class="col-actions">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="borrowsTableBody"></tbody>
+                                </table>
+                            </div>
+                            <div class="pagination-bar" id="borrowsPagination"></div>
+                        </section>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: BOOK ADD / EDIT ==================== -->
+    <div id="bookModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="bookModalTitle">Add New Book</h2>
+                <button type="button" class="icon-btn modal-close" data-close-modal="bookModal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="bookForm" class="modal-body" novalidate>
+                <input type="hidden" id="bookIdInput">
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="bookIsbnInput">ISBN <span class="req">*</span></label>
+                        <input type="text" id="bookIsbnInput" maxlength="20" placeholder="978-0134685991" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="bookCategoryInput">Category <span class="req">*</span></label>
+                        <input type="text" id="bookCategoryInput" list="categorySuggestions" maxlength="80" placeholder="Computer Science" required>
+                        <datalist id="categorySuggestions">
+                            <option value="Computer Science">
+                            <option value="Software Engineering">
+                            <option value="Algorithms">
+                            <option value="Databases">
+                            <option value="Architecture">
+                            <option value="Fiction">
+                            <option value="History">
+                            <option value="Self-Development">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="bookTitleInput">Title <span class="req">*</span></label>
+                    <input type="text" id="bookTitleInput" maxlength="200" placeholder="Effective Java" required>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="bookAuthorInput">Author <span class="req">*</span></label>
+                        <input type="text" id="bookAuthorInput" maxlength="150" placeholder="Joshua Bloch" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="bookPublisherInput">Publisher</label>
+                        <input type="text" id="bookPublisherInput" maxlength="120" placeholder="Addison-Wesley">
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-field">
+                        <label for="bookYearInput">Publish Year</label>
+                        <input type="number" id="bookYearInput" min="1400" max="2100" placeholder="2018">
+                    </div>
+                    <div class="form-field">
+                        <label for="bookShelfInput">Shelf Location</label>
+                        <input type="text" id="bookShelfInput" maxlength="40" placeholder="CS-A1">
+                    </div>
+                    <div class="form-field">
+                        <label for="bookCopiesInput">Total Copies <span class="req">*</span></label>
+                        <input type="number" id="bookCopiesInput" min="0" max="10000" value="1" required>
+                    </div>
+                </div>
+
+                <p id="bookFormHint" class="form-hint" hidden></p>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="bookModal">Cancel</button>
+                    <button type="submit" id="saveBookBtn" class="btn btn-primary">Save Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MEMBER ADD / EDIT ==================== -->
+    <div id="memberModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="memberModalTitle">Add New Member</h2>
+                <button type="button" class="icon-btn modal-close" data-close-modal="memberModal" aria-label="Close modal">&times;</button>
+            </div>
+            <form id="memberForm" class="modal-body" novalidate>
+                <input type="hidden" id="memberIdInput">
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="memberNameInput">Full Name <span class="req">*</span></label>
+                        <input type="text" id="memberNameInput" maxlength="150" placeholder="Aarav Sharma" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="memberCodeInput">Membership Code</label>
+                        <input type="text" id="memberCodeInput" maxlength="20" placeholder="Auto-generated (LIB-...)">
+                    </div>
+                </div>
+
+                <div class="form-row-2">
+                    <div class="form-field">
+                        <label for="memberEmailInput">Email <span class="req">*</span></label>
+                        <input type="email" id="memberEmailInput" maxlength="150" placeholder="aarav@university.edu" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="memberPhoneInput">Phone <span class="req">*</span></label>
+                        <input type="tel" id="memberPhoneInput" maxlength="25" placeholder="+91-9876543210" required>
+                    </div>
+                </div>
+
+                <div class="form-row-3">
+                    <div class="form-field">
+                        <label for="memberTypeInput">Member Type <span class="req">*</span></label>
+                        <select id="memberTypeInput" required>
+                            <option value="Student">Student</option>
+                            <option value="Faculty">Faculty</option>
+                            <option value="Public">Public</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="memberStatusInput">Status <span class="req">*</span></label>
+                        <select id="memberStatusInput" required>
+                            <option value="Active">Active</option>
+                            <option value="Suspended">Suspended</option>
+                            <option value="Expired">Expired</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="memberMaxBooksInput">Max Books <span class="req">*</span></label>
+                        <input type="number" id="memberMaxBooksInput" min="1" max="25" value="4" required>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="memberJoinedInput">Joined Date</label>
+                    <input type="date" id="memberJoinedInput">
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="memberModal">Cancel</button>
+                    <button type="submit" id="saveMemberBtn" class="btn btn-primary">Save Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRMATION ==================== -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle" hidden>
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h2 id="confirmModalTitle">Confirm Action</h2>
+                <button type="button" class="icon-btn modal-close" data-close-modal="confirmModal" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmModalMessage" class="confirm-text"></p>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="confirmModal">Cancel</button>
+                    <button type="button" id="confirmModalOkBtn" class="btn btn-danger">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
